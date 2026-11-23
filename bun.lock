@@ -7,7 +7,7 @@
       "dependencies": {
         "fuse.js": "^7.5.0",
         "js-yaml": "^5.5.0",
-        "seyfert": "^5.2.1",
+        "seyfert": "6.0.0",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -169,7 +169,7 @@
 
     "oxlint-tsgolint": ["oxlint-tsgolint@7.0.2006", "", { "optionalDependencies": { "@oxlint-tsgolint/darwin-arm64": "7.0.2006", "@oxlint-tsgolint/darwin-x64": "7.0.2006", "@oxlint-tsgolint/linux-arm64": "7.0.2006", "@oxlint-tsgolint/linux-x64": "7.0.2006", "@oxlint-tsgolint/win32-arm64": "7.0.2006", "@oxlint-tsgolint/win32-x64": "7.0.2006" }, "bin": { "tsgolint": "./bin/tsgolint.js" } }, "sha512-5B3UtH71kycPHUC1kFEIffivEAs49SUmkJuHZOZnTY0NPj4legp0bcsCQucuLVNCoJzDucS68P2C4WIhP+LypQ=="],
 
-    "seyfert": ["seyfert@5.2.1", "", {}, "sha512-TfqUqbSclvEcoslTz8dTHk05qgT12PFCrOG29gcMolN2Qxu2BiK+6T2xPLWuPeXQyA5Z3xx4JlhcWKfqgwdB3w=="],
+    "seyfert": ["seyfert@6.0.0", "", {}, "sha512-HJ9VdiAzKqJ9j0dmM49gDjCphRaLXibrJ6+/3dE/nveFHm2RwpQYoBwsZp/ChW0LjFXrgHVOWuoKvru4NAjrrg=="],
 
     "tinypool": ["tinypool@2.2.0", "", {}, "sha512-jBrmx4lYmaC9k/mgPbylxs7kBUxHtD8256up+HjLaDFfXScKJQyil+SWXSvhAtT7XHo+yTVlpB81PGmHP8oLSQ=="],
 

@@ -24,7 +24,7 @@
   "dependencies": {
     "fuse.js": "^7.5.0",
     "js-yaml": "^5.5.0",
-    "seyfert": "^5.2.1",
+    "seyfert": "6.0.0",
     "zod": "^4.6.7"
   }
 }
