@@ -1,21 +1,23 @@
-import type { Slot, statType, TotalStats } from "../types";
+import type { Player, Slot, statType, TotalStats } from "@src-types";
 import {
-  MAX_LEVEL,
+  MAX_LEVEL_ITEM,
   ATL_POWER_CAP,
   ATL_DEFENSE_CAP,
   ATL_AGILITY_CAP,
   ATL_ATTACK_SIZE_CAP,
   ATL_ATTACK_SPEED_CAP,
   ATL_INTENSITY_CAP,
-} from "../constants";
+  ATL_ID,
+  MISC_ATL_IDS,
+} from "@constants";
 import {
   findEnchantById,
   findGemById,
   findItemById,
   findModifierById,
   floorTo1,
-} from ".";
-import type { Item, Modifier } from "../data/schemas";
+} from "@utils";
+import type { Item } from "@data";
 
 /**
  * formatTotalStats formats the TotalStats passed into it by prepending an appropriate
@@ -285,85 +287,87 @@ export function calculateItemStats(item: Item | null): TotalStats {
   const imbue = detectImbue(item) ?? "None";
 
   totalStats.power += floorTo1(
-    (item?.scaling?.power ?? 0) * MAX_LEVEL * getScalingMultiplier("power") +
+    (item?.scaling?.power ?? 0) *
+      MAX_LEVEL_ITEM *
+      getScalingMultiplier("power") +
       getImbueStatMultiplier(imbue, "power") *
         getScalingMultiplier("power") *
         getImbuePieceMultiplier(item) *
         getImbueMultiplier("power") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.defense += floorTo1(
     (item?.scaling?.defense ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("defense") +
       getImbueStatMultiplier(imbue, "defense") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("defense") *
         getImbueMultiplier("defense") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.agility += floorTo1(
     (item?.scaling?.agility ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("agility") +
       getImbueStatMultiplier(imbue, "agility") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("agility") *
         getImbueMultiplier("agility") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.attackSpeed += floorTo1(
     (item?.scaling?.attackSpeed ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("attackSpeed") +
       getImbueStatMultiplier(imbue, "attackSpeed") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("attackSpeed") *
         getImbueMultiplier("attackSpeed") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.attackSize += floorTo1(
     (item?.scaling?.attackSize ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("attackSize") +
       getImbueStatMultiplier(imbue, "attackSize") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("attackSize") *
         getImbueMultiplier("attackSize") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.intensity += floorTo1(
     (item?.scaling?.intensity ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("intensity") +
       getImbueStatMultiplier(imbue, "intensity") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("intensity") *
         getImbueMultiplier("intensity") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.regeneration += floorTo1(
     (item?.scaling?.regeneration ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("regeneration") +
       getImbueStatMultiplier(imbue, "regeneration") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("regeneration") *
         getImbueMultiplier("regeneration") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   // we skip insanity because there is currently no item
@@ -371,26 +375,26 @@ export function calculateItemStats(item: Item | null): TotalStats {
 
   totalStats.piercing += floorTo1(
     (item?.scaling?.piercing ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("piercing") +
       getImbueStatMultiplier(imbue, "piercing") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("piercing") *
         getImbueMultiplier("piercing") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   totalStats.resistance += floorTo1(
     (item?.scaling?.resistance ?? 0) *
-      MAX_LEVEL *
+      MAX_LEVEL_ITEM *
       getScalingMultiplier("resistance") +
       getImbueStatMultiplier(imbue, "resistance") *
         getImbuePieceMultiplier(item) *
         getScalingMultiplier("resistance") *
         getImbueMultiplier("resistance") *
         1.5 *
-        MAX_LEVEL
+        MAX_LEVEL_ITEM
   );
 
   // we do not multiply warding by the scaling multiplier because
@@ -441,7 +445,7 @@ export async function calculateEnchantStats(
     return totalStats;
   }
 
-  const multiplier = MAX_LEVEL / 10;
+  const multiplier = MAX_LEVEL_ITEM / 10;
 
   totalStats.power +=
     (enchant.enchantTypes?.gear?.powerIncrement ?? 0) * multiplier;
@@ -472,6 +476,7 @@ export async function calculateEnchantStats(
   totalStats.resistance +=
     (enchant.enchantTypes?.gear?.resistanceIncrement ?? 0) * multiplier;
 
+  // warding does not need any type of flooring as it will always be an integer
   totalStats.warding += (enchant.enchantTypes?.gear?.warding ?? 0) * multiplier;
 
   // skip drawback
@@ -479,16 +484,20 @@ export async function calculateEnchantStats(
   return totalStats;
 }
 
-export function calculateAtlanteanEssence(
-  item_stats: TotalStats,
-  atl: Modifier
-): TotalStats {
+export async function calculateAtlanteanEssence(
+  item_stats: TotalStats
+): Promise<TotalStats> {
   const totalStats = createEmptyTotalStats();
+  const atl = await findModifierById(ATL_ID);
+
+  if (!atl) {
+    throw Error("Atlantean Essence modifier item not found in modifiers.yaml");
+  }
 
   // alt essence always gives 1 insanity regardless
   totalStats.insanity += 1;
 
-  const multiplier = MAX_LEVEL / 10;
+  const multiplier = MAX_LEVEL_ITEM / 10;
 
   if (item_stats.power === 0) {
     totalStats.power += Math.min(
@@ -524,7 +533,7 @@ export function calculateAtlanteanEssence(
     // if all stats are present, roll back to power
     totalStats.power += Math.min(
       Math.floor((atl.powerIncrement ?? 0) * multiplier),
-      13
+      ATL_POWER_CAP
     );
   }
 
@@ -533,7 +542,7 @@ export function calculateAtlanteanEssence(
 
 export async function calculateModifierStats(
   modifier_id: string,
-  item_stats: TotalStats
+  itemStats: TotalStats
 ): Promise<TotalStats> {
   const modifier = await findModifierById(modifier_id);
 
@@ -544,11 +553,11 @@ export async function calculateModifierStats(
   }
 
   // atlantean essence calculation
-  if (modifier.id === "AAu") {
-    return calculateAtlanteanEssence(item_stats, modifier);
+  if (modifier.id === ATL_ID) {
+    return calculateAtlanteanEssence(itemStats);
   }
 
-  const multiplier = MAX_LEVEL / 10;
+  const multiplier = MAX_LEVEL_ITEM / 10;
 
   totalStats.power += (modifier.powerIncrement ?? 0) * multiplier;
   totalStats.defense += (modifier.defenseIncrement ?? 0) * multiplier;
@@ -563,13 +572,49 @@ export async function calculateModifierStats(
   // skip warding
   // skip drawback
 
+  if (MISC_ATL_IDS.includes(modifier_id)) {
+    const combinedTotalStats = createEmptyTotalStats();
+
+    combinedTotalStats.power += totalStats.power + itemStats.power;
+    combinedTotalStats.defense += totalStats.defense + itemStats.defense;
+    combinedTotalStats.agility += totalStats.agility + itemStats.agility;
+    combinedTotalStats.attackSpeed +=
+      totalStats.attackSpeed + itemStats.attackSpeed;
+    combinedTotalStats.attackSize +=
+      totalStats.attackSize + itemStats.attackSize;
+    combinedTotalStats.intensity += totalStats.intensity + itemStats.intensity;
+    combinedTotalStats.regeneration +=
+      totalStats.regeneration + itemStats.regeneration;
+    // skip insanity
+    combinedTotalStats.piercing += totalStats.piercing + itemStats.piercing;
+    combinedTotalStats.resistance +=
+      totalStats.resistance + itemStats.resistance;
+    // skip warding
+    // skip drawback
+
+    const atlanteanStats = await calculateAtlanteanEssence(combinedTotalStats);
+
+    totalStats.power += atlanteanStats.power;
+    totalStats.defense += atlanteanStats.defense;
+    totalStats.agility += atlanteanStats.agility;
+    totalStats.attackSpeed += atlanteanStats.attackSpeed;
+    totalStats.attackSize += atlanteanStats.attackSize;
+    totalStats.intensity += atlanteanStats.intensity;
+    // skip regeneration
+    totalStats.insanity += atlanteanStats.insanity; // don't skip insanity
+    // skip piercing
+    // skip resistance
+    // skip warding
+    // skip drawback
+  }
+
   return totalStats;
 }
 
 export async function slotToTotalStats(slot: Slot): Promise<TotalStats> {
   const totalStats = createEmptyTotalStats();
 
-  const item = await findItemById(slot.item_id);
+  const item = await findItemById(slot.itemId);
   const itemTotalStats = calculateItemStats(item);
 
   totalStats.power += itemTotalStats.power;
@@ -585,7 +630,7 @@ export async function slotToTotalStats(slot: Slot): Promise<TotalStats> {
   totalStats.warding += itemTotalStats.warding;
   totalStats.drawback += itemTotalStats.drawback;
 
-  const gemsTotalStats = await calculateGemStats(slot.gem_ids);
+  const gemsTotalStats = await calculateGemStats(slot.gemIds);
 
   totalStats.power += gemsTotalStats.power;
   totalStats.defense += gemsTotalStats.defense;
@@ -600,7 +645,7 @@ export async function slotToTotalStats(slot: Slot): Promise<TotalStats> {
   totalStats.warding += gemsTotalStats.warding;
   totalStats.drawback += gemsTotalStats.drawback;
 
-  const enchantTotalStats = await calculateEnchantStats(slot.enchant_id);
+  const enchantTotalStats = await calculateEnchantStats(slot.enchantId);
 
   totalStats.power += enchantTotalStats.power;
   totalStats.defense += enchantTotalStats.defense;
@@ -616,7 +661,7 @@ export async function slotToTotalStats(slot: Slot): Promise<TotalStats> {
   totalStats.drawback += enchantTotalStats.drawback;
 
   const modifierTotalStats = await calculateModifierStats(
-    slot.modifier_id,
+    slot.modifierId,
     totalStats
   );
 
@@ -632,6 +677,124 @@ export async function slotToTotalStats(slot: Slot): Promise<TotalStats> {
   totalStats.resistance += modifierTotalStats.resistance;
   totalStats.warding += modifierTotalStats.warding;
   totalStats.drawback += modifierTotalStats.drawback;
+
+  totalStats.power = floorTo1(totalStats.power);
+  totalStats.defense = floorTo1(totalStats.defense);
+  totalStats.agility = floorTo1(totalStats.agility);
+  totalStats.attackSpeed = floorTo1(totalStats.attackSpeed);
+  totalStats.attackSize = floorTo1(totalStats.attackSize);
+  totalStats.intensity = floorTo1(totalStats.intensity);
+  totalStats.regeneration = floorTo1(totalStats.regeneration);
+  // skip insanity
+  totalStats.piercing = floorTo1(totalStats.piercing);
+  totalStats.resistance = floorTo1(totalStats.resistance);
+  // skip warding
+  // skip drawback
+
+  return totalStats;
+}
+
+export async function playerToTotalStats(player: Player): Promise<TotalStats> {
+  const totalStats = createEmptyTotalStats();
+
+  const acc_1 = await slotToTotalStats(player.accessories[0]);
+  const acc_2 = await slotToTotalStats(player.accessories[1]);
+  const acc_3 = await slotToTotalStats(player.accessories[2]);
+  const chestplate = await slotToTotalStats(player.chestplate);
+  const pants = await slotToTotalStats(player.boots);
+
+  totalStats.agility =
+    acc_1.agility +
+    acc_2.agility +
+    acc_3.agility +
+    chestplate.agility +
+    pants.agility;
+
+  totalStats.attackSize =
+    acc_1.attackSize +
+    acc_2.attackSize +
+    acc_3.attackSize +
+    chestplate.attackSize +
+    pants.attackSize;
+
+  totalStats.attackSpeed =
+    acc_1.attackSpeed +
+    acc_2.attackSpeed +
+    acc_3.attackSpeed +
+    chestplate.attackSpeed +
+    pants.attackSpeed;
+
+  totalStats.defense =
+    acc_1.defense +
+    acc_2.defense +
+    acc_3.defense +
+    chestplate.defense +
+    pants.defense;
+
+  totalStats.drawback =
+    acc_1.drawback +
+    acc_2.drawback +
+    acc_3.drawback +
+    chestplate.drawback +
+    pants.drawback;
+
+  totalStats.insanity =
+    acc_1.insanity +
+    acc_2.insanity +
+    acc_3.insanity +
+    chestplate.insanity +
+    pants.insanity;
+
+  totalStats.intensity =
+    acc_1.intensity +
+    acc_2.intensity +
+    acc_3.intensity +
+    chestplate.intensity +
+    pants.intensity;
+
+  totalStats.piercing =
+    acc_1.piercing +
+    acc_2.piercing +
+    acc_3.piercing +
+    chestplate.piercing +
+    pants.piercing;
+
+  totalStats.power =
+    acc_1.power + acc_2.power + acc_3.power + chestplate.power + pants.power;
+
+  totalStats.regeneration =
+    acc_1.regeneration +
+    acc_2.regeneration +
+    acc_3.regeneration +
+    chestplate.regeneration +
+    pants.regeneration;
+
+  totalStats.resistance =
+    acc_1.resistance +
+    acc_2.resistance +
+    acc_3.resistance +
+    chestplate.resistance +
+    pants.resistance;
+
+  totalStats.warding =
+    acc_1.warding +
+    acc_2.warding +
+    acc_3.warding +
+    chestplate.warding +
+    pants.warding;
+
+  totalStats.agility = floorTo1(totalStats.agility);
+  totalStats.attackSize = floorTo1(totalStats.attackSize);
+  totalStats.attackSpeed = floorTo1(totalStats.attackSpeed);
+  totalStats.defense = floorTo1(totalStats.defense);
+  totalStats.drawback = floorTo1(totalStats.drawback);
+  totalStats.insanity = floorTo1(totalStats.insanity);
+  totalStats.intensity = floorTo1(totalStats.intensity);
+  totalStats.piercing = floorTo1(totalStats.piercing);
+  totalStats.power = floorTo1(totalStats.power);
+  totalStats.regeneration = floorTo1(totalStats.regeneration);
+  totalStats.resistance = floorTo1(totalStats.resistance);
+  totalStats.warding = floorTo1(totalStats.warding);
 
   return totalStats;
 }

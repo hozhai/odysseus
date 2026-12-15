@@ -1,7 +1,8 @@
 import { createEvent } from "seyfert";
-import { getData } from "../data/loadData";
-import { captureLeaderboardSnapshot } from "../data/leaderboardHistory";
-import { VERSION } from "../constants";
+import { getData, captureLeaderboardSnapshot } from "@data";
+import { VERSION } from "@constants";
+import { getEmojis } from "@data";
+import { env } from "bun";
 
 const SNAPSHOT_POLL_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -17,17 +18,29 @@ export default createEvent({
 
     // Load data on startup
     const data = await getData();
+    const emojis = await getEmojis();
+
     client.logger.info("==============");
     client.logger.info("Loaded data");
 
     client.logger.info(`items.yaml: ${Object.values(data.items).length}`);
     client.logger.info(`magics.yaml: ${data.magics.length}`);
+    client.logger.info(`fs.yaml: ${data.fightingStyles.length}`);
     client.logger.info(`weapons.yaml: ${data.weapons.length}`);
     client.logger.info(`enchants.yaml: ${Object.values(data.enchants).length}`);
     client.logger.info(
       `modifiers.yaml: ${Object.values(data.modifiers).length}`
     );
     client.logger.info(`gems.yaml: ${Object.values(data.gems).length}`);
+
+    const loadedEmojis =
+      Object.values(emojis.enchants).length +
+      Object.values(emojis.fightingStyles).length +
+      Object.values(emojis.gems).length +
+      Object.values(emojis.magics).length +
+      Object.values(emojis.modifiers).length;
+
+    client.logger.info(`emojis-${env.BOT_ENV}.yaml: ${loadedEmojis}`);
 
     client.logger.info("==============");
 

@@ -1,14 +1,15 @@
 import { CommandContext, Embed } from "seyfert";
 import {
   EMBED_COLOR_DEFAULT,
-  EMPTY_BOOTS_ID,
+  EMPTY_ACCESSORY_ID,
   EMPTY_CHESTPLATE_ID,
   EMPTY_ENCHANTMENT_ID,
   EMPTY_MODIFIER_ID,
-} from "../constants";
-import { type Player, type Slot } from "../types";
+  EMPTY_PANTS_ID,
+} from "@constants";
+import { type Player, type Slot } from "@src-types";
 import type { APIEmbedField } from "seyfert/lib/types";
-import { fsToEmoji, magicToEmoji } from "./emoji";
+import { fsToEmoji, magicToEmoji } from "@utils";
 import type { EmojiResolvable } from "seyfert/lib/common";
 
 export enum MagicsEnum {
@@ -54,19 +55,41 @@ export function createEmptyPlayer(): Player {
     weaponPoints: 0,
     magics: [],
     fightingStyles: [],
-    accessories: [],
+    accessories: [
+      {
+        itemId: EMPTY_ACCESSORY_ID,
+        gemIds: [],
+        enchantId: EMPTY_ENCHANTMENT_ID,
+        modifierId: EMPTY_MODIFIER_ID,
+        level: 0,
+      },
+      {
+        itemId: EMPTY_ACCESSORY_ID,
+        gemIds: [],
+        enchantId: EMPTY_ENCHANTMENT_ID,
+        modifierId: EMPTY_MODIFIER_ID,
+        level: 0,
+      },
+      {
+        itemId: EMPTY_ACCESSORY_ID,
+        gemIds: [],
+        enchantId: EMPTY_ENCHANTMENT_ID,
+        modifierId: EMPTY_MODIFIER_ID,
+        level: 0,
+      },
+    ],
     chestplate: {
-      item_id: EMPTY_CHESTPLATE_ID,
-      gem_ids: [],
-      enchant_id: EMPTY_ENCHANTMENT_ID,
-      modifier_id: EMPTY_MODIFIER_ID,
+      itemId: EMPTY_CHESTPLATE_ID,
+      gemIds: [],
+      enchantId: EMPTY_ENCHANTMENT_ID,
+      modifierId: EMPTY_MODIFIER_ID,
       level: 0,
     },
     boots: {
-      item_id: EMPTY_BOOTS_ID,
-      gem_ids: [],
-      enchant_id: EMPTY_ENCHANTMENT_ID,
-      modifier_id: EMPTY_MODIFIER_ID,
+      itemId: EMPTY_PANTS_ID,
+      gemIds: [],
+      enchantId: EMPTY_ENCHANTMENT_ID,
+      modifierId: EMPTY_MODIFIER_ID,
       level: 0,
     },
   };
@@ -183,18 +206,18 @@ function parseItemSlot(values: string[]): Slot {
   }
 
   return {
-    item_id: values[0] ?? "",
-    enchant_id: values[1] || EMPTY_ENCHANTMENT_ID,
-    modifier_id: values[2] || EMPTY_MODIFIER_ID,
-    gem_ids: values.slice(3, -1).filter((id) => id !== ""),
+    itemId: values[0] ?? "",
+    enchantId: values[1] || EMPTY_ENCHANTMENT_ID,
+    modifierId: values[2] || EMPTY_MODIFIER_ID,
+    gemIds: values.slice(3, -1).filter((id) => id !== ""),
     level: Number(levelValue),
   };
 }
 
-export function parsePlayerIntoEmbed(
+export async function parsePlayerIntoEmbed(
   ctx: CommandContext,
   player: Player
-): Embed {
+): Promise<Embed> {
   const embed = new Embed();
 
   embed.setTitle(`${ctx.author.username}'s build`);
@@ -216,19 +239,21 @@ export function parsePlayerIntoEmbed(
 
   let magicFsString = "";
 
-  player.magics.forEach((magic) => {
-    const magicEmoji: EmojiResolvable | null = magicToEmoji(
-      magic as MagicsEnum
+  for (const magic of player.magics) {
+    const magicEmoji: EmojiResolvable | null = await magicToEmoji(
+      magicEnumToName(magic as MagicsEnum)
     );
-    if (!magicEmoji) return;
+    if (!magicEmoji) continue;
     magicFsString += magicEmoji as string;
-  });
+  }
 
-  player.fightingStyles.forEach((fs) => {
-    const fsEmoji: EmojiResolvable | null = fsToEmoji(fs as FightingStylesEnum);
-    if (!fsEmoji) return;
+  for (const fs of player.fightingStyles) {
+    const fsEmoji: EmojiResolvable | null = await fsToEmoji(
+      fsEnumToName(fs as FightingStylesEnum)
+    );
+    if (!fsEmoji) continue;
     magicFsString += fsEmoji as string;
-  });
+  }
 
   fields.push({
     name: "Magics/Fighting Styles",
@@ -239,4 +264,140 @@ export function parsePlayerIntoEmbed(
   embed.setFields(fields);
 
   return embed;
+}
+
+export function magicEnumToName(magic: MagicsEnum): string {
+  switch (magic) {
+    case MagicsEnum.Acid:
+      return "Acid";
+    case MagicsEnum.Ash:
+      return "Ash";
+    case MagicsEnum.Crystal:
+      return "Crystal";
+    case MagicsEnum.Earth:
+      return "Earth";
+    case MagicsEnum.Explosion:
+      return "Explosion";
+    case MagicsEnum.Fire:
+      return "Fire";
+    case MagicsEnum.Glass:
+      return "Glass";
+    case MagicsEnum.Ice:
+      return "Ice";
+    case MagicsEnum.Light:
+      return "Light";
+    case MagicsEnum.Lightning:
+      return "Lightning";
+    case MagicsEnum.Magma:
+      return "Magma";
+    case MagicsEnum.Metal:
+      return "Metal";
+    case MagicsEnum.Plasma:
+      return "Plasma";
+    case MagicsEnum.Poison:
+      return "Poison";
+    case MagicsEnum.Sand:
+      return "Sand";
+    case MagicsEnum.Shadow:
+      return "Shadow";
+    case MagicsEnum.Snow:
+      return "Snow";
+    case MagicsEnum.Water:
+      return "Water";
+    case MagicsEnum.Wind:
+      return "Wind";
+    case MagicsEnum.Wood:
+      return "Wood";
+  }
+}
+
+export function fsEnumToName(fs: FightingStylesEnum): string {
+  switch (fs) {
+    case FightingStylesEnum.BasicCombat:
+      return "Basic Combat";
+    case FightingStylesEnum.Boxing:
+      return "Boxing";
+    case FightingStylesEnum.IronLeg:
+      return "Iron Leg";
+    case FightingStylesEnum.CannonFist:
+      return "Cannon Fist";
+    case FightingStylesEnum.PowderFist:
+      return "Powder Fist";
+    case FightingStylesEnum.SailorStyle:
+      return "Sailor Style";
+    case FightingStylesEnum.ThermoFist:
+      return "Thermo Fist";
+    case FightingStylesEnum.VanishingStyle:
+      return "Vanishing Style";
+  }
+}
+
+export function magicNameToEnum(name: string): MagicsEnum | null {
+  switch (name) {
+    case "Acid":
+      return MagicsEnum.Acid;
+    case "Ash":
+      return MagicsEnum.Ash;
+    case "Crystal":
+      return MagicsEnum.Crystal;
+    case "Earth":
+      return MagicsEnum.Earth;
+    case "Explosion":
+      return MagicsEnum.Explosion;
+    case "Fire":
+      return MagicsEnum.Fire;
+    case "Glass":
+      return MagicsEnum.Glass;
+    case "Ice":
+      return MagicsEnum.Ice;
+    case "Light":
+      return MagicsEnum.Light;
+    case "Lightning":
+      return MagicsEnum.Lightning;
+    case "Magma":
+      return MagicsEnum.Magma;
+    case "Metal":
+      return MagicsEnum.Metal;
+    case "Plasma":
+      return MagicsEnum.Plasma;
+    case "Poison":
+      return MagicsEnum.Poison;
+    case "Sand":
+      return MagicsEnum.Sand;
+    case "Shadow":
+      return MagicsEnum.Shadow;
+    case "Snow":
+      return MagicsEnum.Snow;
+    case "Water":
+      return MagicsEnum.Water;
+    case "Wind":
+      return MagicsEnum.Wind;
+    case "Wood":
+      return MagicsEnum.Wood;
+    default:
+      return null;
+  }
+}
+
+export function fsNameToEnum(name: string): FightingStylesEnum | null {
+  switch (name) {
+    case "Basic Combat":
+      return FightingStylesEnum.BasicCombat;
+    case "Boxing":
+      return FightingStylesEnum.Boxing;
+    case "Iron Leg":
+      return FightingStylesEnum.IronLeg;
+    case "Cannon Fist":
+      return FightingStylesEnum.CannonFist;
+    case "Powder Fist":
+      return FightingStylesEnum.PowderFist;
+    case "Sailor Style":
+      return FightingStylesEnum.SailorStyle;
+    case "Thermo Fist":
+      return FightingStylesEnum.ThermoFist;
+    case "Vanishing Style":
+      return FightingStylesEnum.VanishingStyle;
+    default:
+      return null;
+  }
 }

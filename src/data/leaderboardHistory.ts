@@ -3,10 +3,10 @@ import {
   fetchLeaderboard,
   type LeaderboardSnapshot,
   type LeaderboardType,
-} from "../utils/leaderboard";
+} from "@utils";
 
-const HISTORY_RETENTION_MS = 8 * 24 * 60 * 60 * 1000; // 8 days
-const MAX_SNAPSHOTS = 2500;
+const HISTORY_RETENTION_MS = 31 * 24 * 60 * 60 * 1000;
+const MAX_SNAPSHOTS = 10_000;
 const database = new Database("./data/leaderboard-history.sqlite");
 
 database.run(`

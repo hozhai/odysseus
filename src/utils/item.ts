@@ -8,11 +8,12 @@ import {
   EMPTY_CHESTPLATE_ID,
   EMPTY_ENCHANTMENT_ID,
   EMPTY_MODIFIER_ID,
-} from "../constants";
-import type { Slot } from "../types";
+} from "@constants";
+import type { Slot } from "@src-types";
 import { ComponentContext, Embed, InMessageEmbed } from "seyfert";
-import { formatTotalStats, slotToTotalStats } from "./stats";
 import {
+  formatTotalStats,
+  slotToTotalStats,
   emojiTextToResolvable,
   emojiToEnchant,
   emojiToGem,
@@ -24,15 +25,15 @@ import {
   itemEnchantToEmoji,
   itemGemToEmoji,
   itemModifierToEmoji,
-} from ".";
-import type { Rarity } from "../data/schemas";
+} from "@utils";
+import { type RarityEnum } from "@data";
 
 /**
  * Gets the color of a rarity given the rarity.
  * @param rarity A rarity that can be "Common", "Uncommon", "Rare", or "Exotic" (case-sensitive)
  * @returns A hexadecimal number
  */
-export function getRarityColor(rarity: Rarity): number | undefined {
+export function getRarityColor(rarity: RarityEnum): number | undefined {
   switch (rarity) {
     case "Common":
       return COLOR_COMMON;
@@ -49,10 +50,10 @@ export async function parseEmbedIntoSlot(
   embed: InMessageEmbed | undefined
 ): Promise<Slot> {
   const slot: Slot = {
-    item_id: EMPTY_CHESTPLATE_ID,
-    gem_ids: [],
-    enchant_id: EMPTY_ENCHANTMENT_ID,
-    modifier_id: EMPTY_MODIFIER_ID,
+    itemId: EMPTY_CHESTPLATE_ID,
+    gemIds: [],
+    enchantId: EMPTY_ENCHANTMENT_ID,
+    modifierId: EMPTY_MODIFIER_ID,
     level: 170,
   };
 
@@ -86,19 +87,19 @@ export async function parseEmbedIntoSlot(
   const modifier = await emojiToModifier(emojiTextToResolvable(modifierEmoji));
 
   if (item_id) {
-    slot.item_id = item_id;
+    slot.itemId = item_id;
   }
 
   if (gems.filter((id) => id !== undefined).length !== 0) {
-    slot.gem_ids = gems.filter((id) => id !== undefined);
+    slot.gemIds = gems.filter((id) => id !== undefined);
   }
 
   if (enchant?.id) {
-    slot.enchant_id = enchant.id;
+    slot.enchantId = enchant.id;
   }
 
   if (modifier?.id) {
-    slot.modifier_id = modifier.id;
+    slot.modifierId = modifier.id;
   }
 
   if (Number.isFinite(level)) {
@@ -112,7 +113,7 @@ export async function slotIntoEmbed(
   ctx: ComponentContext,
   slot: Slot
 ): Promise<Embed> {
-  const item = await findItemById(slot.item_id);
+  const item = await findItemById(slot.itemId);
 
   if (!item) {
     return new Embed()
@@ -166,36 +167,38 @@ export async function slotIntoEmbed(
     },
   ];
 
-  const enchant = await findEnchantById(slot.enchant_id);
+  const enchant = await findEnchantById(slot.enchantId);
 
   if (enchant !== null && enchant.id !== EMPTY_ENCHANTMENT_ID) {
     fields.push({
       name: "Enchant",
-      value: (itemEnchantToEmoji(enchant) as string) ?? "",
+      value: ((await itemEnchantToEmoji(enchant)) as string) ?? "",
       inline: true,
     });
   }
 
-  const modifier = await findModifierById(slot.modifier_id);
+  const modifier = await findModifierById(slot.modifierId);
 
   if (modifier !== null && modifier.id !== EMPTY_MODIFIER_ID) {
     fields.push({
       name: "Modifier",
-      value: (itemModifierToEmoji(modifier) as string) ?? "",
+      value: ((await itemModifierToEmoji(modifier)) as string) ?? "",
       inline: true,
     });
   }
 
   const gems = (
     await Promise.all(
-      slot.gem_ids.map(async (gem_id) => await findGemById(gem_id))
+      slot.gemIds.map(async (gem_id) => await findGemById(gem_id))
     )
   ).filter((gem) => gem !== null);
 
   if (gems.length !== 0) {
-    const gemEmojis = gems
-      .map((gem) => itemGemToEmoji(gem) as string)
-      .join(" ");
+    const gemEmojis = (
+      await Promise.all(
+        gems.map(async (gem) => (await itemGemToEmoji(gem)) as string)
+      )
+    ).join(" ");
 
     fields.push({
       name: "Gem(s)",

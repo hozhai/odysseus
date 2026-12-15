@@ -34,3 +34,4 @@ commands.json
 .temp-example
 data/leaderboard-history.sqlite*
 src/commands/test.ts
+TODO.md

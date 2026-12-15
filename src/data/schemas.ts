@@ -1,4 +1,4 @@
-import { string, z } from "zod";
+import { z } from "zod";
 
 export const RaritySchema = z.enum([
   "None",
@@ -8,7 +8,7 @@ export const RaritySchema = z.enum([
   "Exotic",
 ]);
 
-export type Rarity = z.infer<typeof RaritySchema>;
+export type RarityEnum = z.infer<typeof RaritySchema>;
 
 /* === ITEM === */
 
@@ -29,28 +29,30 @@ export const ScalingSchema = z.object({
   drawback: z.number().optional(),
 });
 
-export const StatTypeSchema = z.enum(["None", "Magic", "Strength", "Vitality"]);
+export const StatTypeEnum = z.enum(["None", "Magic", "Strength", "Vitality"]);
+export const MainTypeEnum = z.enum(["Accessory", "Chestplate", "Pants"]);
 
 export const ItemSchema = z.object({
   id: z.string(),
   name: z.string(),
   legend: z.string(),
-  mainType: z.string(),
+  mainType: MainTypeEnum,
   rarity: RaritySchema,
   imageId: z.string(),
   deleted: z.boolean(),
   subType: z.string().nullable().optional(),
-  gemNo: z.number().int().nullable().optional(),
-  minLevel: z.number().int().nullable().optional(),
-  maxLevel: z.number().int().nullable().optional(),
-  statType: StatTypeSchema.nullable().optional(),
-  validModifiers: z.array(z.string()).nullable().optional(),
-  scaling: ScalingSchema.nullable().optional(),
+  gemNo: z.number().int(),
+  minLevel: z.number().int(),
+  maxLevel: z.number().int(),
+  statType: StatTypeEnum.nullable().optional(),
+  validModifiers: z.array(z.string()),
+  scaling: ScalingSchema.optional(),
 });
 
 export const ItemsSchema = z.record(z.string(), ItemSchema);
 
 export type Item = z.infer<typeof ItemSchema>;
+export type MainType = z.infer<typeof MainTypeEnum>;
 
 /* === MODIFIER === */
 
@@ -181,18 +183,18 @@ export const ClashSchema = z.object({
   under: z.array(z.string()),
 });
 
-export const ImbuedSizeSchema = z.object({
+export const MagicImbuedSizeSchema = z.object({
   conjurer: z.number(),
   warlock: z.number(),
 });
 
-export const ImbuedStatsSchema = z.object({
+export const MagicImbuedStatsSchema = z.object({
   damage: z.number(),
   speed: z.number(),
-  size: ImbuedSizeSchema,
+  size: MagicImbuedSizeSchema,
 });
 
-export const UnimbuedStatsSchema = z.object({
+export const MagicUnimbuedStatsSchema = z.object({
   damage: z.number(),
   speed: z.number(),
   size: z.number(),
@@ -201,9 +203,9 @@ export const UnimbuedStatsSchema = z.object({
 export const MagicSchema = z.object({
   name: z.string(),
   legend: z.string(),
-  imageId: string(),
-  unimbued: UnimbuedStatsSchema,
-  imbued: ImbuedStatsSchema,
+  imageId: z.string(),
+  unimbued: MagicUnimbuedStatsSchema,
+  imbued: MagicImbuedStatsSchema,
   specialEffect: z.string(),
   clash: ClashSchema,
 });
@@ -212,15 +214,60 @@ export const MagicsSchema = z.array(MagicSchema);
 
 export type Magic = z.infer<typeof MagicSchema>;
 
+/* === FIGHTING STYLES === */
+
+export const FightingStyleStatSchema = z.object({
+  max: z.number(),
+  min: z.number(),
+});
+
+export const FightingStyleStatsSchema = z.object({
+  damage: FightingStyleStatSchema,
+  speed: FightingStyleStatSchema,
+  size: FightingStyleStatSchema,
+});
+
+export const FightingStyleSchema = z.object({
+  name: z.string(),
+  legend: z.string(),
+  imageId: z.string(),
+  wikiUrl: z.string(),
+  unimbued: FightingStyleStatsSchema,
+  imbued: FightingStyleStatsSchema,
+  specialEffect: z.string(),
+});
+
+export const FightingStylesSchema = z.array(FightingStyleSchema);
+
+export type FightingStyle = z.infer<typeof FightingStyleSchema>;
+
 /* === BOT DATA === */
 
 export const BotDataSchema = z.object({
-  items: z.record(z.string(), ItemSchema),
-  weapons: z.array(WeaponSchema),
-  magics: z.array(MagicSchema),
-  modifiers: z.record(z.string(), ModifierSchema),
-  enchants: z.record(z.string(), EnchantSchema),
-  gems: z.record(z.string(), GemSchema),
+  items: ItemsSchema,
+  weapons: WeaponsSchema,
+  magics: MagicsSchema,
+  fightingStyles: FightingStylesSchema,
+  modifiers: ModifiersSchema,
+  enchants: EnchantsSchema,
+  gems: GemsSchema,
 });
 
 export type BotData = z.infer<typeof BotDataSchema>;
+
+/* === EMOJIS === */
+
+export const EmojiSchema = z.object({
+  id: z.string().nonempty(),
+  name: z.string().nonempty(),
+});
+
+export const EmojiDataSchema = z.object({
+  enchants: z.record(z.string(), EmojiSchema),
+  modifiers: z.record(z.string(), EmojiSchema),
+  gems: z.record(z.string(), EmojiSchema),
+  magics: z.record(z.string(), EmojiSchema),
+  fightingStyles: z.record(z.string(), EmojiSchema),
+});
+
+export type EmojiData = z.infer<typeof EmojiDataSchema>;

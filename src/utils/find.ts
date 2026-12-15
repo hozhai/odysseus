@@ -1,5 +1,13 @@
-import { getData } from "../data/loadData";
-import type { Enchant, Gem, Item, Magic, Modifier } from "../data/schemas";
+import {
+  getData,
+  type Enchant,
+  type FightingStyle,
+  type Gem,
+  type Item,
+  type Magic,
+  type MainType,
+  type Modifier,
+} from "@data";
 
 /**
  * Find an item from the ID.
@@ -49,6 +57,25 @@ export async function findGemById(id: string): Promise<Gem | null> {
   return gem ?? null;
 }
 
+export async function findItemByName(
+  name: string,
+  mainType?: MainType
+): Promise<Item | null> {
+  const itemData = (await getData()).items;
+  const item = Object.values(itemData).find((item) => {
+    if (mainType) {
+      return (
+        item.name.toLowerCase() === name.toLowerCase() &&
+        item.mainType === mainType
+      );
+    }
+
+    return item.name.toLowerCase() === name.toLowerCase();
+  });
+
+  return item ?? null;
+}
+
 /**
  * Find an enchant from the name
  * @param name The name of the enchant to find
@@ -86,4 +113,13 @@ export async function findMagicByName(name: string): Promise<Magic | null> {
   );
 
   return magic ?? null;
+}
+
+export async function findFightingStyleByName(
+  name: string
+): Promise<FightingStyle | null> {
+  const fsData = (await getData()).fightingStyles;
+  const fs = fsData.find((fs) => fs.name.toLowerCase() === name.toLowerCase());
+
+  return fs ?? null;
 }

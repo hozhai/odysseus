@@ -6,16 +6,16 @@ export interface Player {
   weaponPoints: number;
   magics: MagicsEnum[];
   fightingStyles: FightingStylesEnum[];
-  accessories: Slot[];
+  accessories: readonly [Slot, Slot, Slot];
   chestplate: Slot;
   boots: Slot;
 }
 
 export interface Slot {
-  item_id: string;
-  gem_ids: string[];
-  enchant_id: string;
-  modifier_id: string;
+  itemId: string;
+  gemIds: string[];
+  enchantId: string;
+  modifierId: string;
   level: number;
 }
 
@@ -32,10 +32,4 @@ export interface TotalStats {
   insanity: number;
   warding: number;
   drawback: number;
-}
-
-export interface WikiSearchResult {
-  title: string;
-  description: string;
-  url: string;
 }

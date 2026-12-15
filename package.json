@@ -10,19 +10,21 @@
     "lint:fix": "oxlint --fix",
     "typecheck": "tsc",
     "test": "bun test",
+    "hooks:install": "git config core.hooksPath .githooks",
     "start": "bun run src/index"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "oxfmt": "^0.75.0",
-    "oxlint": "^1.90.0",
-    "oxlint-tsgolint": "^7.0.2005",
-    "typescript": "^6.0.3"
+    "@types/js-yaml": "^4.0.9",
+    "oxfmt": "^0.77.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@types/js-yaml": "^4.0.9",
-    "js-yaml": "^5.5.0",
-    "seyfert": "^5.2.1",
+    "fuse.js": "^7.5.0",
+    "js-yaml": "^5.6.0",
+    "seyfert": "6.1.0",
     "zod": "^4.6.7"
   }
 }

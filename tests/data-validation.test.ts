@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { BotData } from "../src/data/schemas";
-import { ItemsSchema } from "../src/data/schemas";
-import { getData } from "../src/data/loadData";
-import { validateData } from "../src/data/validate";
+import { type BotData, ItemsSchema, getData } from "@data";
+import { validateData } from "@/utils";
 
 function createValidData(): BotData {
   return {
@@ -12,6 +10,9 @@ function createValidData(): BotData {
         name: "Item",
         legend: "",
         mainType: "Accessory",
+        gemNo: 2,
+        minLevel: 140,
+        maxLevel: 170,
         rarity: "Common",
         imageId: "",
         deleted: false,
@@ -28,6 +29,25 @@ function createValidData(): BotData {
         imbued: { damage: 1, speed: 1, size: { conjurer: 1, warlock: 1 } },
         specialEffect: "",
         clash: { over: ["Magic"], neutral: [], under: [] },
+      },
+    ],
+    fightingStyles: [
+      {
+        name: "Fighting",
+        legend: "",
+        imageId: "",
+        wikiUrl: "",
+        unimbued: {
+          damage: { max: 1, min: 1 },
+          speed: { max: 1, min: 1 },
+          size: { max: 1, min: 1 },
+        },
+        imbued: {
+          damage: { max: 1, min: 1 },
+          speed: { max: 1, min: 1 },
+          size: { max: 1, min: 1 },
+        },
+        specialEffect: "None",
       },
     ],
     modifiers: {
@@ -47,6 +67,24 @@ function createValidData(): BotData {
 }
 
 describe("YAML data validation", () => {
+  test("data is sorted alphabetically", () => {
+    const keyedDataCheck = Bun.spawnSync([
+      "bun",
+      "run",
+      "scripts/sort-keyed-data.ts",
+      "--check",
+    ]);
+    const listDataCheck = Bun.spawnSync([
+      "bun",
+      "run",
+      "scripts/sort-list-data.ts",
+      "--check",
+    ]);
+
+    expect(keyedDataCheck.exitCode).toBe(0);
+    expect(listDataCheck.exitCode).toBe(0);
+  });
+
   test("accepts a correctly shaped record and BotData", () => {
     expect(
       ItemsSchema.safeParse({
@@ -55,6 +93,10 @@ describe("YAML data validation", () => {
           name: "Item",
           legend: "",
           mainType: "Accessory",
+          gemNo: 0,
+          minLevel: 70,
+          maxLevel: 170,
+          validModifiers: [],
           rarity: "Common",
           imageId: "",
           deleted: false,

@@ -1,0 +1,200 @@
+- name: Basic Combat
+  legend: Legend missing. Please contact developer if you have the info!
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/0/02/Basic_Combat_Icon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Basic_Combat
+  unimbued:
+    damage:
+      max: 0.95
+      min: 0.95
+    speed:
+      max: 1
+      min: 1
+    size:
+      max: 1
+      min: 1
+  imbued:
+    damage:
+      max: 1.075
+      min: 1.075
+    speed:
+      max: 1
+      min: 1
+    size:
+      max: 1
+      min: 1
+  specialEffect: None
+- name: Boxing
+  legend: A fighting style utilizing gloved fists, with a focus on speed and sending opponents flying.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/9/9c/Boxing_Icon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Boxing
+  unimbued:
+    damage:
+      max: 0.775
+      min: 0.775
+    speed:
+      max: 1.2
+      min: 1.2
+    size:
+      max: 1
+      min: 1
+  imbued:
+    damage:
+      max: 0.875
+      min: 0.875
+    speed:
+      max: 1.2
+      min: 1.2
+    size:
+      max: 1
+      min: 1
+  specialEffect: None
+- name: Cannon Fist
+  legend: A fighting style that involves throwing cannonballs with tremendous strength.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/b/b7/Cannon_Fist_Icon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Cannon_Fist
+  unimbued:
+    damage:
+      max: 0.8
+      min: 0.8
+    speed:
+      max: 1
+      min: 1
+    size:
+      max: 1
+      min: 1
+  imbued:
+    damage:
+      max: 0.9
+      min: 0.9
+    speed:
+      max: 1
+      min: 1
+    size:
+      max: 1
+      min: 1
+  specialEffect: Bleeding (when 5% of total HP dealt)
+- name: Iron Leg
+  legend: A Fighting Style that involves training the legs to endure tremendous force, allowing the user to kick with great power.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/3/3e/Iron_Leg_Icon_Vetex.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Iron_Leg
+  unimbued:
+    damage:
+      max: 0.95
+      min: 0.95
+    speed:
+      max: 0.75
+      min: 0.75
+    size:
+      max: 1.1
+      min: 1.1
+  imbued:
+    damage:
+      max: 1.1
+      min: 1.1
+    speed:
+      max: 0.75
+      min: 0.75
+    size:
+      max: 1.1
+      min: 1.1
+  specialEffect: Bleeding (when 5% of total HP dealth)
+- name: Sailor Style
+  legend: A fighting style that focuses on drinking seawater to absorb its magic pollution, placing the user in an intoxicated, dazed state, while energy and power surges through them.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/3/30/Sailor_Style_Icon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Sailor_Style
+  unimbued:
+    damage:
+      max: 0.85
+      min: 0.775
+    speed:
+      max: 1
+      min: 1
+    size:
+      max: 1.2
+      min: 0.8
+  imbued:
+    damage:
+      max: 0.95
+      min: 0.85
+    speed:
+      max: 1
+      min: 1
+    size:
+      max: 1.2
+      min: 0.8
+  specialEffect: Soaked (when seawater level is greater than 80%)
+- name: Thermo Fist
+  legend: A fighting style that focuses on building up adrenaline and heat to deliver fast, burning-hot strikes.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/a/af/Thermo_Fist_Icon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Thermo_Fist
+  unimbued:
+    damage:
+      max: 0.725
+      min: 0.725
+    speed:
+      max: 1.05
+      min: 1.25
+    size:
+      max: 0.85
+      min: 0.85
+  imbued:
+    damage:
+      max: 0.825
+      min: 0.825
+    speed:
+      max: 1
+      min: 1.25
+    size:
+      max: 0.85
+      min: 0.85
+  specialEffect: Scorched (when heat level is greater than 70%)
+- name: Powder Fist
+  legend: A fighting style that involves tossing gunpowder while attacking, and channeling trace amounts of energy to make it ignite as well as shielding the user from the harm of the explosion.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/6/64/Powderfisticon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Powder_Fist
+  unimbued:
+    damage:
+      max: 0.75
+      min: 1
+    speed:
+      max: 0.9
+      min: 0.9
+    size:
+      max: 1.05
+      min: 1.19
+  imbued:
+    damage:
+      max: 0.9
+      min: 1.2
+    speed:
+      max: 0.9
+      min: 0.9
+    size:
+      max: 1.05
+      min: 1.19
+  specialEffect: Charred
+- name: Vanishing Style
+  legend: A fighting style that involves manipulating energy to make the user appear to vanish for periods of time if they retain focus, while dealing damage and block piercing with charged techniques.
+  imageId: https://static.wikia.nocookie.net/roblox-arcane-odyssey/images/0/02/Vanishing_Style_Icon.png
+  wikiUrl: https://roblox-arcane-odyssey.fandom.com/wiki/Vanishing_Style
+  unimbued:
+    damage:
+      max: 0.85
+      min: 0.85
+    speed:
+      max: 1.1
+      min: 1.1
+    size:
+      max: 0.9
+      min: 0.9
+  imbued:
+    damage:
+      max: 1
+      min: 1
+    speed:
+      max: 1.1
+      min: 1.1
+    size:
+      max: 0.9
+      min: 0.9
+  specialEffect: Charred
