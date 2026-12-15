@@ -703,8 +703,6 @@ export async function playerToTotalStats(player: Player): Promise<TotalStats> {
   const chestplate = await slotToTotalStats(player.chestplate);
   const pants = await slotToTotalStats(player.boots);
 
-  console.log(JSON.stringify(player.boots, null, 2));
-
   totalStats.agility =
     acc_1.agility +
     acc_2.agility +
