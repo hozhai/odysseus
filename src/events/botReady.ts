@@ -25,6 +25,7 @@ export default createEvent({
 
     client.logger.info(`items.yaml: ${Object.values(data.items).length}`);
     client.logger.info(`magics.yaml: ${data.magics.length}`);
+    client.logger.info(`fs.yaml: ${data.fightingStyles.length}`);
     client.logger.info(`weapons.yaml: ${data.weapons.length}`);
     client.logger.info(`enchants.yaml: ${Object.values(data.enchants).length}`);
     client.logger.info(
