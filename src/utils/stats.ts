@@ -1,4 +1,4 @@
-import type { Slot, statType, TotalStats } from "@src-types";
+import type { Player, Slot, statType, TotalStats } from "@src-types";
 import {
   MAX_LEVEL_ITEM,
   ATL_POWER_CAP,
@@ -690,6 +690,113 @@ export async function slotToTotalStats(slot: Slot): Promise<TotalStats> {
   totalStats.resistance = floorTo1(totalStats.resistance);
   // skip warding
   // skip drawback
+
+  return totalStats;
+}
+
+export async function playerToTotalStats(player: Player): Promise<TotalStats> {
+  const totalStats = createEmptyTotalStats();
+
+  const acc_1 = await slotToTotalStats(player.accessories[0]);
+  const acc_2 = await slotToTotalStats(player.accessories[1]);
+  const acc_3 = await slotToTotalStats(player.accessories[2]);
+  const chestplate = await slotToTotalStats(player.chestplate);
+  const pants = await slotToTotalStats(player.boots);
+
+  console.log(JSON.stringify(player.boots, null, 2));
+
+  totalStats.agility =
+    acc_1.agility +
+    acc_2.agility +
+    acc_3.agility +
+    chestplate.agility +
+    pants.agility;
+
+  totalStats.attackSize =
+    acc_1.attackSize +
+    acc_2.attackSize +
+    acc_3.attackSize +
+    chestplate.attackSize +
+    pants.attackSize;
+
+  totalStats.attackSpeed =
+    acc_1.attackSpeed +
+    acc_2.attackSpeed +
+    acc_3.attackSpeed +
+    chestplate.attackSpeed +
+    pants.attackSpeed;
+
+  totalStats.defense =
+    acc_1.defense +
+    acc_2.defense +
+    acc_3.defense +
+    chestplate.defense +
+    pants.defense;
+
+  totalStats.drawback =
+    acc_1.drawback +
+    acc_2.drawback +
+    acc_3.drawback +
+    chestplate.drawback +
+    pants.drawback;
+
+  totalStats.insanity =
+    acc_1.insanity +
+    acc_2.insanity +
+    acc_3.insanity +
+    chestplate.insanity +
+    pants.insanity;
+
+  totalStats.intensity =
+    acc_1.intensity +
+    acc_2.intensity +
+    acc_3.intensity +
+    chestplate.intensity +
+    pants.intensity;
+
+  totalStats.piercing =
+    acc_1.piercing +
+    acc_2.piercing +
+    acc_3.piercing +
+    chestplate.piercing +
+    pants.piercing;
+
+  totalStats.power =
+    acc_1.power + acc_2.power + acc_3.power + chestplate.power + pants.power;
+
+  totalStats.regeneration =
+    acc_1.regeneration +
+    acc_2.regeneration +
+    acc_3.regeneration +
+    chestplate.regeneration +
+    pants.regeneration;
+
+  totalStats.resistance =
+    acc_1.resistance +
+    acc_2.resistance +
+    acc_3.resistance +
+    chestplate.resistance +
+    pants.resistance;
+
+  totalStats.warding =
+    acc_1.warding +
+    acc_2.warding +
+    acc_3.warding +
+    chestplate.warding +
+    pants.warding;
+
+  totalStats.agility = floorTo1(totalStats.agility);
+  totalStats.attackSize = floorTo1(totalStats.attackSize);
+  totalStats.attackSpeed = floorTo1(totalStats.attackSpeed);
+  totalStats.defense = floorTo1(totalStats.defense);
+  totalStats.drawback = floorTo1(totalStats.drawback);
+  totalStats.insanity = floorTo1(totalStats.insanity);
+  totalStats.intensity = floorTo1(totalStats.intensity);
+  totalStats.piercing = floorTo1(totalStats.piercing);
+  totalStats.power = floorTo1(totalStats.power);
+  totalStats.regeneration = floorTo1(totalStats.regeneration);
+  totalStats.resistance = floorTo1(totalStats.resistance);
+  totalStats.warding = floorTo1(totalStats.warding);
 
   return totalStats;
 }
