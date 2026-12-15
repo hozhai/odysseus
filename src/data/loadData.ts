@@ -1,5 +1,6 @@
 import {
   EnchantsSchema,
+  FightingStylesSchema,
   GemsSchema,
   ItemsSchema,
   MagicsSchema,
@@ -16,6 +17,10 @@ export async function getData(): Promise<BotData> {
 
   const itemsContent = await parse("./data/items.yaml", ItemsSchema);
   const magicsContent = await parse("./data/magics.yaml", MagicsSchema);
+  const fightingStylesContent = await parse(
+    "./data/fs.yaml",
+    FightingStylesSchema
+  );
   const weaponsContent = await parse("./data/weapons.yaml", WeaponsSchema);
   const enchantsContent = await parse("./data/enchants.yaml", EnchantsSchema);
   const modifiersContent = await parse(
@@ -27,6 +32,7 @@ export async function getData(): Promise<BotData> {
   const parsedData: BotData = {
     items: itemsContent,
     magics: magicsContent,
+    fightingStyles: fightingStylesContent,
     weapons: weaponsContent,
     enchants: enchantsContent,
     modifiers: modifiersContent,

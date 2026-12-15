@@ -31,6 +31,25 @@ function createValidData(): BotData {
         clash: { over: ["Magic"], neutral: [], under: [] },
       },
     ],
+    fightingStyles: [
+      {
+        name: "Fighting",
+        legend: "",
+        imageId: "",
+        wikiUrl: "",
+        unimbued: {
+          damage: { max: 1, min: 1 },
+          speed: { max: 1, min: 1 },
+          size: { max: 1, min: 1 },
+        },
+        imbued: {
+          damage: { max: 1, min: 1 },
+          speed: { max: 1, min: 1 },
+          size: { max: 1, min: 1 },
+        },
+        specialEffect: "None",
+      },
+    ],
     modifiers: {
       modifier1: {
         id: "modifier1",

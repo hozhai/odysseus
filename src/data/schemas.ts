@@ -183,18 +183,18 @@ export const ClashSchema = z.object({
   under: z.array(z.string()),
 });
 
-export const ImbuedSizeSchema = z.object({
+export const MagicImbuedSizeSchema = z.object({
   conjurer: z.number(),
   warlock: z.number(),
 });
 
-export const ImbuedStatsSchema = z.object({
+export const MagicImbuedStatsSchema = z.object({
   damage: z.number(),
   speed: z.number(),
-  size: ImbuedSizeSchema,
+  size: MagicImbuedSizeSchema,
 });
 
-export const UnimbuedStatsSchema = z.object({
+export const MagicUnimbuedStatsSchema = z.object({
   damage: z.number(),
   speed: z.number(),
   size: z.number(),
@@ -204,8 +204,8 @@ export const MagicSchema = z.object({
   name: z.string(),
   legend: z.string(),
   imageId: z.string(),
-  unimbued: UnimbuedStatsSchema,
-  imbued: ImbuedStatsSchema,
+  unimbued: MagicUnimbuedStatsSchema,
+  imbued: MagicImbuedStatsSchema,
   specialEffect: z.string(),
   clash: ClashSchema,
 });
@@ -214,15 +214,43 @@ export const MagicsSchema = z.array(MagicSchema);
 
 export type Magic = z.infer<typeof MagicSchema>;
 
+/* === FIGHTING STYLES === */
+
+export const FightingStyleStatSchema = z.object({
+  max: z.number(),
+  min: z.number(),
+});
+
+export const FightingStyleStatsSchema = z.object({
+  damage: FightingStyleStatSchema,
+  speed: FightingStyleStatSchema,
+  size: FightingStyleStatSchema,
+});
+
+export const FightingStyleSchema = z.object({
+  name: z.string(),
+  legend: z.string(),
+  imageId: z.string(),
+  wikiUrl: z.string(),
+  unimbued: FightingStyleStatsSchema,
+  imbued: FightingStyleStatsSchema,
+  specialEffect: z.string(),
+});
+
+export const FightingStylesSchema = z.array(FightingStyleSchema);
+
+export type FightingStyle = z.infer<typeof FightingStyleSchema>;
+
 /* === BOT DATA === */
 
 export const BotDataSchema = z.object({
-  items: z.record(z.string(), ItemSchema),
-  weapons: z.array(WeaponSchema),
-  magics: z.array(MagicSchema),
-  modifiers: z.record(z.string(), ModifierSchema),
-  enchants: z.record(z.string(), EnchantSchema),
-  gems: z.record(z.string(), GemSchema),
+  items: ItemsSchema,
+  weapons: WeaponsSchema,
+  magics: MagicsSchema,
+  fightingStyles: FightingStylesSchema,
+  modifiers: ModifiersSchema,
+  enchants: EnchantsSchema,
+  gems: GemsSchema,
 });
 
 export type BotData = z.infer<typeof BotDataSchema>;
