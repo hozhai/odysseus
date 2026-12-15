@@ -7,14 +7,16 @@
 
 ## 🔨 Running
 
-Clone the repository
+1. Clone the repository.
 
 ```sh
 git clone https://github.com/hozhai/odysseus.git
 cd odysseus
 ```
 
-Make sure `bun` is installed.
+2. Create a duplicate of `.env.example` named `.env` and insert your application token. If you intend to run the bot in production, set `BOT_ENV=prod`, else set `BOT_ENV=dev`.
+
+3. Make sure `bun` is installed, then run:
 
 ```sh
 bun run src/index.ts
