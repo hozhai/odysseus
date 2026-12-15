@@ -200,7 +200,7 @@ export async function openGearbuilderSearchModal(
     )
     .addComponents([
       new Label()
-        .setLabel(`${searchType === "gem" ? "Gem" : searchType} name`)
+        .setLabel(`${searchType[0]?.toUpperCase() + searchType.slice(1)} name`)
         .setComponent(queryInput),
     ]);
 
@@ -500,7 +500,7 @@ export async function parseGearbuilderComponentsIntoPlayer(
     pantsRaw,
     EMPTY_PANTS_ID,
     level,
-    "Chestplate"
+    "Pants"
   );
 
   const [magics, fs] = await parseMagicFsRaw(magicFsRaw);
@@ -604,7 +604,7 @@ export async function parsePlayerIntoGearbuilderComponents(
     .join(" ");
 
   const component = new Container().addComponents(
-    new TextDisplay().setContent(`## Gearbuilder`),
+    new TextDisplay().setContent(`## Gearbuilder (BETA)`),
     new Section()
       .setComponents(
         new TextDisplay().setContent("Accessory:"),
