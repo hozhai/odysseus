@@ -1,6 +1,7 @@
 import {
   getData,
   type Enchant,
+  type FightingStyle,
   type Gem,
   type Item,
   type Magic,
@@ -112,4 +113,13 @@ export async function findMagicByName(name: string): Promise<Magic | null> {
   );
 
   return magic ?? null;
+}
+
+export async function findFightingStyleByName(
+  name: string
+): Promise<FightingStyle | null> {
+  const fsData = (await getData()).fightingStyles;
+  const fs = fsData.find((fs) => fs.name.toLowerCase() === name.toLowerCase());
+
+  return fs ?? null;
 }
