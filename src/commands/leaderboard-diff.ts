@@ -1,6 +1,9 @@
 import {
   Command,
   type CommandContext,
+  ActionRow,
+  Button,
+  ButtonStyle,
   createStringOption,
   Declare,
   Embed,
@@ -31,6 +34,7 @@ const periods = [
   { label: "Past 24 hours", durationMs: 24 * 60 * 60 * 1000 },
   { label: "Past week", durationMs: 7 * 24 * 60 * 60 * 1000 },
 ] as const;
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_ONE_HOUR_BASELINE_DRIFT_MS = 15 * 60 * 1000;
 
 @Declare({
@@ -54,25 +58,80 @@ export default class LeaderboardDiffCommand extends Command {
       return;
     }
 
-    const fields = periods.map(({ label, durationMs }) => ({
-      name: label,
-      value: createPeriodValue(snapshots, current, durationMs, metric),
-    }));
+    const leaderboardSize = (await fetchLeaderboard(type)).entries.length;
+    const createEmbed = (durationMs: number | null) => {
+      const selectedPeriods =
+        durationMs === null ? periods : [{ label: "Past 30 days", durationMs }];
+      const fields = selectedPeriods.map(({ label, durationMs }) => ({
+        name: label,
+        value: createPeriodValue(snapshots, current, durationMs, metric),
+      }));
 
-    const embed = new Embed()
-      .setAuthor({
-        name: ctx.author.username,
-        iconUrl: ctx.author.avatarURL(),
-      })
-      .setTitle(`${type === "guild" ? "Guild" : "Clan"} ${metric} Gains`)
-      .setDescription(
-        `Last updated: <t:${Math.floor(current.updatedAt / 1000)}:R>. Only gains are shown.\nThis only shows the top ${(await fetchLeaderboard(type)).entries.length} ${type}s.`
-      )
-      .setColor(EMBED_COLOR_DEFAULT)
-      .setFields(fields)
-      .setFooter({ text: EMBED_FOOTER });
+      return new Embed()
+        .setAuthor({
+          name: ctx.author.username,
+          iconUrl: ctx.author.avatarURL(),
+        })
+        .setTitle(`${type === "guild" ? "Guild" : "Clan"} ${metric} Gains`)
+        .setDescription(
+          `Last updated: <t:${Math.floor(current.updatedAt / 1000)}:R>. Only gains are shown.\nThis only shows the top ${leaderboardSize} ${type}s.`
+        )
+        .setColor(EMBED_COLOR_DEFAULT)
+        .setFields(fields)
+        .setFooter({ text: EMBED_FOOTER });
+    };
 
-    await ctx.write({ embeds: [embed] });
+    const showThirtyDayButton = () =>
+      new ActionRow().addComponents(
+        new Button()
+          .setCustomId("leaderboard_diff_show_30d")
+          .setLabel("Show 30d")
+          .setStyle(ButtonStyle.Primary)
+      );
+    const backButton = () =>
+      new ActionRow().addComponents(
+        new Button()
+          .setCustomId("leaderboard_diff_back")
+          .setLabel("Back")
+          .setStyle(ButtonStyle.Secondary)
+      );
+
+    const response = await ctx.write(
+      {
+        embeds: [createEmbed(null)],
+        components: [showThirtyDayButton()],
+      },
+      true
+    );
+    const collector = response.createComponentCollector({
+      filter: (interaction) =>
+        interaction.user.id === ctx.author.id && interaction.isButton(),
+      idle: 5 * 60 * 1000,
+      async onStop(reason) {
+        if (reason === "idle") {
+          try {
+            await ctx.editResponse({ components: [] });
+          } catch (error) {
+            ctx.client.logger.error(
+              "Failed to remove expired leaderboard diff buttons:",
+              error
+            );
+          }
+        }
+      },
+    });
+
+    collector.run(
+      ["leaderboard_diff_show_30d", "leaderboard_diff_back"],
+      async (interaction) => {
+        const isThirtyDayPage =
+          interaction.customId === "leaderboard_diff_show_30d";
+        return interaction.update({
+          embeds: [createEmbed(isThirtyDayPage ? THIRTY_DAYS_MS : null)],
+          components: [isThirtyDayPage ? backButton() : showThirtyDayButton()],
+        });
+      }
+    );
   }
 }
 
