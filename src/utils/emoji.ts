@@ -202,7 +202,7 @@ export async function emojiToFsEnum(
   return null;
 }
 
-export function emojiResolvableToText(emoji: EmojiResolvable): EmojiResolvable {
+export function emojiResolvableToText(emoji: EmojiResolvable): string {
   if (typeof emoji === "string") return emoji;
 
   return Formatter.emojiMention(
@@ -233,7 +233,7 @@ export function componentEmojiToText(
  */
 export function emojiTextToResolvable(
   text: string | null
-): EmojiResolvable | null {
+): { animated: boolean; name: string; id: string } | null {
   if (!text) return null;
 
   const match = text.match(/<(a?):([a-zA-Z0-9_]+):([0-9]+)>/);
@@ -241,11 +241,42 @@ export function emojiTextToResolvable(
   if (!match) return null;
 
   const [, animated, name, id] = match;
+  if (animated === undefined || name === undefined || id === undefined) {
+    return null;
+  }
+
   return {
     animated: animated === "a",
     name: name,
     id: id,
   };
+}
+
+export function emojiResolvableToComponent(
+  emoji: EmojiResolvable | null
+): APIMessageComponentEmoji | undefined {
+  if (!emoji) {
+    return undefined;
+  }
+
+  if (typeof emoji === "object") {
+    return {
+      animated: emoji.animated,
+      name: emoji.name ?? undefined,
+      id: emoji.id ?? undefined,
+    };
+  }
+
+  const resolvable = emojiTextToResolvable(emoji);
+  if (resolvable) {
+    return {
+      animated: resolvable.animated,
+      name: resolvable.name,
+      id: resolvable.id,
+    };
+  }
+
+  return { name: emoji };
 }
 
 export function containsEmoji(str: string): boolean {

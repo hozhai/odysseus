@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   FightingStylesEnum,
   fsNameToEnum,
+  emojiResolvableToComponent,
   emojiTextToResolvable,
   magicNameToEnum,
   MagicsEnum,
@@ -46,6 +47,31 @@ describe("emojiTextToResolvable", () => {
 
   test("returns null when the text contains no custom emoji mention", () => {
     expect(emojiTextToResolvable("Unset")).toBeNull();
+  });
+});
+
+describe("emojiResolvableToComponent", () => {
+  test("converts custom emoji mentions and Unicode emoji", () => {
+    expect(emojiResolvableToComponent("<a:modifier_1:987654321>")).toEqual({
+      animated: true,
+      name: "modifier_1",
+      id: "987654321",
+    });
+    expect(emojiResolvableToComponent("🔥")).toEqual({ name: "🔥" });
+  });
+
+  test("converts partial emoji objects", () => {
+    expect(
+      emojiResolvableToComponent({
+        animated: false,
+        name: "enchant",
+        id: "123456789",
+      })
+    ).toEqual({
+      animated: false,
+      name: "enchant",
+      id: "123456789",
+    });
   });
 });
 
