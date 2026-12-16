@@ -10,6 +10,10 @@ import { ComponentCommand, MessageFlags, type ComponentContext } from "seyfert";
 export default class GearbuilderGetButton extends ComponentCommand {
   componentType = "Button" as const;
 
+  override filter(ctx: ComponentContext<typeof this.componentType>) {
+    return ctx.customId === "gb_get";
+  }
+
   async run(ctx: ComponentContext<typeof this.componentType>) {
     const components: ComponentsV2Components = ctx.message.components.map(
       serializeTopLevelComponent
